@@ -63,6 +63,7 @@ a{color:inherit;text-decoration:none}
  .form{grid-row:4;grid-template-columns:1fr;gap:12px;padding-top:28px;background:linear-gradient(180deg,rgba(51,2,11,0) 0,#33020B 40px)}
  .form .l,.form .r{grid-column:1;max-width:none;justify-self:stretch}
  .form h2{font-size:28px;text-align:center}
+ .form .l{text-align:center;align-items:center}
  .done{justify-content:center;text-align:center}
  .done span{font-size:24px}
 }
@@ -89,6 +90,40 @@ a{color:inherit;text-decoration:none}
 <div class="row"><span class="b">Pieces that carry a name,</span><span>a story and a bond,</span><span>passed on from</span><span class="pink">one sister to the next.</span></div>
 </main>
 
+<form class="form" id="signup" novalidate>
+<div class="l">
+<h2 class="serif">Be the first to know.</h2>
+<span class="cap pink">Launch day, first pieces, private previews</span>
 </div>
+<div class="r">
+<input class="in" type="email" name="email" placeholder="Your email" autocomplete="email" required aria-label="Email">
+<input type="text" name="_honey" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+<label class="ok"><input type="checkbox" name="consent" required> I agree to receive emails from Triella. Unsubscribe anytime.</label>
+<p class="err" hidden></p>
+<button class="btn" type="submit">Notify me</button>
+</div>
+<div class="done" hidden><div class="wi" role="img" aria-label="Triella"></div><span class="serif">Thank you. We’ll write soon.</span></div>
+</form>
+
+</div>
+<script>
+(function(){
+var f=document.getElementById('signup'),err=f.querySelector('.err'),btn=f.querySelector('.btn');
+function fail(m){err.textContent=m;err.hidden=false}
+f.addEventListener('submit',function(e){
+ e.preventDefault();err.hidden=true;
+ var email=f.email.value.trim();
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return fail('Please enter a valid email.');
+ if(!f.consent.checked)return fail('Please tick the box to subscribe.');
+ if(f._honey.value)return;
+ btn.disabled=true;btn.textContent='Sending…';
+ fetch('https://formsubmit.co/ajax/admin@triellaworld.com',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},
+  body:JSON.stringify({email:email,consent:'yes',_subject:'Nueva suscripción — triellaworld.com',_template:'table',_captcha:'false'})})
+ .then(function(r){if(!r.ok)throw 0;return r.json()})
+ .then(function(){f.querySelector('.l').hidden=true;f.querySelector('.r').hidden=true;f.querySelector('.done').hidden=false})
+ .catch(function(){btn.disabled=false;btn.textContent='Notify me';fail('Something went wrong. Please try again.')});
+});
+})();
+</script>
 </body>
 </html>
